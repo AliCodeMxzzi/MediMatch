@@ -621,3 +621,7 @@ professional medical advice, diagnosis, or treatment. **If you are
 experiencing a medical emergency, call your local emergency number
 immediately.** Always seek the advice of a qualified health provider with any
 questions you may have regarding a medical condition.
+
+## License
+
+Released under the [MIT License](LICENSE).
