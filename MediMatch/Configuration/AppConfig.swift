@@ -39,7 +39,7 @@ public enum AppConfig {
         return "\(prefix)••••••••\(suffix)"
     }
 
-    // MARK: - Model identifiers (resolved from the prompt's catalog)
+    // MARK: - Model identifiers (ZETIC Melange catalog)
 
     public enum ModelID {
         /// Llama Prompt Guard — classifies user/system text for prompt

@@ -150,10 +150,9 @@ finished `TriageResult`).
 
 ### Why two passes through PromptGuard?
 
-The `MediMatch App.md` extraction lists **two** classification tasks for
-`llama_prompt_guard`: `symptom_input_processing` (input safety) and
-`condition_mapping` (output / classification check). We honor both: once on
-the user's raw input, once on the LLM's serialized output.
+`llama_prompt_guard` has **two** jobs: `symptom_input_processing` checks the
+user's raw input for safety, and `condition_mapping` checks the LLM's
+serialized output.
 
 ---
 
@@ -245,7 +244,7 @@ MediMatch/
 | `condition_mapping`        | `jathin-zetic/llama_prompt_guard` | `PromptGuardService` | `ZeticMLangeModel` |
 | `recommendation_system`    | `google/gemma-3n-E2B-it`         | `TriageLLMService`   | `ZeticMLangeLLMModel` |
 
-* **Inference mode** — `RUN_AUTO` for these models, as selected in the brief.
+* **Inference mode** — `RUN_AUTO` for these models.
 * **Personal key** — stored in `MediMatch/Secrets.plist`, which is
   git-ignored, and read by services on warm-up. The dashboard never
   echoes it; only a redacted form (first and last four characters) is rendered.
@@ -563,8 +562,7 @@ nothing else in the codebase hard-codes those strings.
 
 ## Testing & demo script
 
-The brief asks for an offline demo. Here is a 3-minute path that exercises
-every track requirement:
+This 3-minute demo shows the app working offline:
 
 1. **Open the app** on a device that has previously launched MediMatch (so
    the model artifacts are already cached locally).
@@ -609,8 +607,8 @@ every track requirement:
   `PromptTemplates.triageSinglePassPrompt`; there is no server-side “smarter” fallback.
 * The medications scheduler currently supports daily / weekly / custom-hour
   cadence but not arbitrary cron-style rules.
-* This app does **not** implement encrypted backup. The brief lists it as
-  optional and user-controlled; the privacy dashboard documents the trade-off
+* This app does **not** implement encrypted backup. The
+  privacy dashboard documents the trade-off
   ("local-only, no backup").
 
 ---
