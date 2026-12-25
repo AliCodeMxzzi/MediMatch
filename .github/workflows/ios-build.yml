@@ -66,6 +66,21 @@ jobs:
       - name: List available simulators (sanity check only)
         run: xcrun simctl list devices available || true
 
+      # Builds from a public repository can be downloaded by anyone signed in to
+      # GitHub, so the key is only bundled when the repository is private.
+      - name: Add ZETIC key (private repositories only)
+        if: github.event.repository.private
+        env:
+          ZETIC_PERSONAL_KEY: ${{ secrets.ZETIC_PERSONAL_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ZETIC_PERSONAL_KEY" ]; then
+            echo "::warning::ZETIC_PERSONAL_KEY is not set; the models will not load."
+            exit 0
+          fi
+          cp Secrets.example.plist MediMatch/Secrets.plist
+          plutil -replace ZeticPersonalKey -string "$ZETIC_PERSONAL_KEY" MediMatch/Secrets.plist
+
       - name: Archive (unsigned, generic iOS device)
         run: |
           set -euo pipefail

@@ -4,16 +4,27 @@ import Foundation
 ///
 /// The personal key is intentionally surfaced through a single accessor so the
 /// rest of the app never references it directly. We never log or print this
-/// value (see `description`) and it is not persisted to disk.
+/// value (see `description`), and it is never stored in source control.
 public enum AppConfig {
 
     // MARK: - ZETIC Melange
 
-    /// Personal key provisioned for this MediMatch project.
+    /// Personal key, read from `Secrets.plist` in the app bundle.
+    ///
+    /// That file is git-ignored; copy `Secrets.example.plist` to create it. If it
+    /// is missing, the key is empty and the models report a failed status.
     ///
     /// Treat this value like a credential: never log, print, or surface it in
     /// the UI. The Settings screen exposes a redacted display only.
-    fileprivate static let zeticPersonalKey: String = "REMOVED_KEY"
+    fileprivate static let zeticPersonalKey: String = {
+        guard
+            let url = Bundle.main.url(forResource: "Secrets", withExtension: "plist"),
+            let data = try? Data(contentsOf: url),
+            let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
+            let key = plist["ZeticPersonalKey"] as? String
+        else { return "" }
+        return key.trimmingCharacters(in: .whitespacesAndNewlines)
+    }()
 
     /// Returns the personal key for SDK use only.
     /// Restricted helper so call sites are auditable in code review.

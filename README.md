@@ -184,7 +184,7 @@ MediMatch/
     ├── AppContainer.swift                # Dependency container (@MainActor).
     ├── Info.plist                        # Privacy strings, localizations.
     ├── Configuration/
-    │   ├── AppConfig.swift               # Personal key, model IDs, max output tokens, disclaimer.
+    │   ├── AppConfig.swift               # Key loading, model IDs, max output tokens, disclaimer.
     │   └── ZeticModelInstallState.swift  # Triage model cache on disk (first-run UX).
     ├── Theme/
     │   └── Theme.swift                   # Spacing, colors, severity palette.
@@ -246,9 +246,9 @@ MediMatch/
 | `recommendation_system`    | `google/gemma-3n-E2B-it`         | `TriageLLMService`   | `ZeticMLangeLLMModel` |
 
 * **Inference mode** — `RUN_AUTO` for these models, as selected in the brief.
-* **Personal key** — `REMOVED_KEY`, stored only in
-  `AppConfig.swift` and read by services on warm-up. The dashboard never
-  echoes it; only a redacted form (`dev_4c0a…a7d6`) is rendered.
+* **Personal key** — stored in `MediMatch/Secrets.plist`, which is
+  git-ignored, and read by services on warm-up. The dashboard never
+  echoes it; only a redacted form (first and last four characters) is rendered.
 * **Cleanup contract** — every service exposes `cleanUp()` and is called from
   `AppContainer.shutdown()` and `applicationWillTerminate`.
 * **Tokenization for the prompt guard** — implemented as a deterministic
@@ -328,7 +328,8 @@ Pick **one** path. You need an **iPhone on iOS 17+** and **internet the first ti
    `https://github.com/zetic-ai/ZeticMLangeiOS.git` (**exact** version **1.6.0** in
    **Package Dependencies**). The package is already declared in the project; no
    manual `Package.swift` is required.
-4. Select the **MediMatch** scheme. Choose a run destination: **a simulator** (fastest
+4. Add your ZETIC key (see [Configuration](#configuration)), then select the
+   **MediMatch** scheme. Choose a run destination: **a simulator** (fastest
    to try the UI) or **your iPhone** (see below; best for real triage speed and
    on-device speech).
 5. Press **⌘R** (Product → Run) to build and launch.
@@ -393,7 +394,8 @@ builds an **unsigned `.ipa`** on a hosted macOS runner; you then re-sign that
 
 **You will need:**
 
-* A free [GitHub](https://github.com) account.
+* A free [GitHub](https://github.com) account, and a **private** copy of this
+  repository with your ZETIC key added (see [Configuration](#configuration)).
 * A free [Apple ID](https://appleid.apple.com). The Apple Developer Program
   ($99/yr) is **not** required.
 * An iPhone (any model on iOS 17+) and the cable that ships with it.
@@ -489,13 +491,31 @@ just choose **AltStore → My Apps → +** and pick `MediMatch-unsigned.ipa`.
 
 ## Configuration
 
+### Add your ZETIC personal key
+
+The key is not included in this repository. Get your own from ZETIC Melange, then:
+
+1. Copy `Secrets.example.plist` to `MediMatch/Secrets.plist`.
+2. Replace `YOUR_ZETIC_PERSONAL_KEY` with your key.
+
+Git ignores `MediMatch/Secrets.plist`, and Xcode bundles it automatically. Without
+it the app still builds and opens, but the ZETIC models cannot load.
+
+**GitHub Actions builds:** anyone signed in to GitHub can download builds from a
+public repository, so those never include a key. To build an IPA with working
+models, use a **private** copy of this repository and add your key as an Actions
+secret named `ZETIC_PERSONAL_KEY`.
+
+Even then, a key bundled in an app can be extracted from it, so don't share the
+IPA. A production app should fetch its key from a server.
+
+### Change models
+
 `MediMatch/Configuration/AppConfig.swift` is the only file that needs to be
-edited to change models or credentials:
+edited to change models:
 
 ```swift
 public enum AppConfig {
-    fileprivate static let zeticPersonalKey = "REMOVED_KEY"
-
     public enum ModelID {
         public static let promptGuard       = "jathin-zetic/llama_prompt_guard"
         public static let triageRecommender = "google/gemma-3n-E2B-it"
@@ -511,10 +531,6 @@ public enum AppConfig {
 
 To add a new task or swap a model, change the relevant `ModelID` constant —
 nothing else in the codebase hard-codes those strings.
-
-> **Note:** the personal key shipped here is the hackathon dev key from the
-> brief. **Do not** ship a production app with a literal key in source — load
-> it from a build setting or the Keychain instead.
 
 > **ZETIC model availability:** the triage `ModelID` must match a build that
 > Melange can resolve for your **personal key** (see the [Melange model

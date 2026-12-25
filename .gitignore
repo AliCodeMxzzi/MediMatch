@@ -1,0 +1,9 @@
+# Your ZETIC personal key
+MediMatch/Secrets.plist
+
+# Xcode and local files
+build/
+DerivedData/
+xcuserdata/
+*.ipa
+.DS_Store
