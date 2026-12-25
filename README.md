@@ -402,23 +402,17 @@ builds an **unsigned `.ipa`** on a hosted macOS runner; you then re-sign that
   app from the Microsoft Store) so Windows can talk to the iPhone over USB.
 * [Sideloadly](https://sideloadly.io/) (free) installed on Windows.
 
-### 1. Push this project to GitHub
+### 1. Make your own private copy on GitHub
 
-**If the repo already exists and you only need a new build:** from the project
-root, commit and `git push origin main` (or open a PR into `main`). Pushing
-to `main` starts the iOS build workflow—no Mac or Xcode on your side.
+1. Open [github.com/new/import](https://github.com/new/import).
+2. Enter `https://github.com/AliCodeMxzzi/MediMatch.git` as the source
+   repository.
+3. Name the copy, set it to **Private** and start the import.
+4. Add your ZETIC key to the copy (see [Configuration](#configuration)).
 
-**If you are importing the project for the first time**, from the repo root on
-Windows (PowerShell):
-
-```powershell
-git init
-git add .
-git commit -m "Initial MediMatch import"
-git branch -M main
-git remote add origin https://github.com/<your-username>/MediMatch.git
-git push -u origin main
-```
+To build after changing the code, commit and run `git push origin main` in
+your copy. Pushing to `main` starts the iOS build workflow, with no Mac or
+Xcode on your side.
 
 ### 2. Let GitHub Actions build the IPA
 
